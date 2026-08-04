@@ -6,8 +6,11 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "unocss \"src/**/*.{cljs,cljc}\" \"public/*.{html,css}\" -o public/uno.css && shadow-cljs compile app",
-    "dev": "shadow-cljs watch app",
-    "dev:css": "unocss --watch \"src/**/*.{cljs,cljc}\" \"public/*.{html,css}\" -o public/uno.css"
+    "dev": "npm run dev:css & shadow-cljs watch app",
+    "dev:css": "unocss --watch \"src/**/*.{cljs,cljc}\" \"public/*.{html,css}\" -o public/uno.css",
+    "lint": "eslint uno.config.js",
+    "format": "prettier --write .",
+    "prepare": "husky"
   },
   "keywords": [],
   "author": "",
@@ -15,9 +18,22 @@
   "type": "commonjs",
   "devDependencies": {
     "@unocss/cli": "^66.7.5",
+    "eslint": "^8.57.0",
+    "husky": "^9.1.4",
+    "lint-staged": "^15.2.8",
+    "prettier": "^3.3.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "shadow-cljs": "^2.28.20",
     "unocss": "^66.7.5"
+  },
+  "lint-staged": {
+    "*.js": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,html,css}": [
+      "prettier --write"
+    ]
   }
 }

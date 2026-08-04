@@ -42,3 +42,11 @@
 (rf/reg-sub
  :theme
  (fn [db _] (:theme db)))
+
+(rf/reg-sub
+ :pitch-panel
+ (fn [db _] (:pitch-panel db)))
+
+(rf/reg-sub
+ :transition
+ (fn [db _] (:transition db)))

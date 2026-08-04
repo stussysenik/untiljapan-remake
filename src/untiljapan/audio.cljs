@@ -152,3 +152,20 @@
        :mid   (range 24 128 2)
        :high  (range 128 (min n 600) 4)
        :level (range 0 (min n 512) 2)})))
+
+(defn play-switch-sound! []
+  (when-let [{:keys [ctx master]} @engine]
+    (let [osc (.createOscillator ctx)
+          gain (.createGain ctx)
+          now (.-currentTime ctx)]
+      (set! (.-type osc) "sine")
+      (.setValueAtTime (.-frequency osc) 440.0 now)
+      (.exponentialRampToValueAtTime (.-frequency osc) 60.0 (+ now 0.18))
+      (set! (.-value (.-gain gain)) 0.0)
+      (.setValueAtTime (.-gain gain) 0.0 now)
+      (.linearRampToValueAtTime (.-gain gain) 0.07 (+ now 0.02))
+      (.exponentialRampToValueAtTime (.-gain gain) 0.0001 (+ now 0.18))
+      (.connect osc gain)
+      (.connect gain master)
+      (.start osc now)
+      (.stop osc (+ now 0.2)))))

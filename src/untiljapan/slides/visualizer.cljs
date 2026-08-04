@@ -6,211 +6,317 @@
             [untiljapan.audio :as audio]))
 
 (def slide-layers
-  {:layout      "relative w-screen h-screen flex flex-col items-center justify-center shrink-0 snap-center overflow-hidden"
+  {:layout      "relative w-full h-screen flex flex-col items-center justify-center overflow-hidden"
    :aesthetic   "bg-base text-content"
    :interactive ""})
 
-(defonce ^:private view-state (atom {:raf nil :cleanup nil}))
+(defonce ^:private view-state (atom {:raf nil :cleanup nil :scroll-pos 0.0}))
 
-;; --- Shaders ---
+;; --- Intermediate Representation (IR) Code Source for Compiler Switch Aesthetic ---
+(def ir-code-source
+  ["(ns untiljapan.compiler.ir"
+   "  (:require [cljs.compiler :as cljs]"
+   "            [untiljapan.audio :as audio]))"
+   ""
+   ";; INTERMEDIATE REPRESENTATION (IR) GENERATOR"
+   "define i32 @process_audio_frame(double* %spectrum, i32 %size) {"
+   "  entry:"
+   "    %bass = call double @get_band_range(%spectrum, i32 0, i32 4)"
+   "    %mid  = call double @get_band_range(%spectrum, i32 4, i32 24)"
+   "    %high = call double @get_band_range(%spectrum, i32 24, i32 48)"
+   "    "
+   "    ;; Trigger compilation/switch dynamic threshold"
+   "    %threshold = fcmp ugt double %bass, 0.82"
+   "    br i1 %threshold, label %beat_detect, label %idle_state"
+   ""
+   "  beat_detect:"
+   "    %g_val = call i32 @trigger_glitch_vhs(double %bass)"
+   "    %mix   = fadd double %mid, %high"
+   "    %vol   = call double @audio_get_volume()"
+   "    %gain  = fmul double %mix, %vol"
+   "    call void @set_vhs_tracking(double %gain)"
+   "    br label %exit"
+   ""
+   "  idle_state:"
+   "    call void @set_vhs_tracking(double 0.05)"
+   "    br label %exit"
+   ""
+   "  exit:"
+   "    %ret_val = phi i32 [ %g_val, %beat_detect ], [ 0, %idle_state ]"
+   "    ret i32 %ret_val"
+   "}"
+   ""
+   "define void @render_ascii_matrix(i8* %grid, i32 %cols, i32 %rows) {"
+   "  %idx = alloca i32, align 4"
+   "  store i32 0, i32* %idx"
+   "  br label %loop_cond"
+   ""
+   "  loop_cond:"
+   "    %1 = load i32, i32* %idx"
+   "    %2 = mul i32 %cols, %rows"
+   "    %cmp = icmp slt i32 %1, %2"
+   "    br i1 %cmp, label %loop_body, label %loop_exit"
+   ""
+   "  loop_body:"
+   "    %i = load i32, i32* %idx"
+   "    %offset = getelementptr inbounds i8, i8* %grid, i32 %i"
+   "    %rand = call i32 @rand_char_code()"
+   "    %char = trunc i32 %rand to i8"
+   "    store i8 %char, i8* %offset"
+   "    %next = add nsw i32 %i, 1"
+   "    store i32 %next, i32* %idx"
+   "    br label %loop_cond"
+   ""
+   "  loop_exit:"
+   "    ret void"
+   "}"
+   ""
+   ";; ASM GENERATION - INTEL SYNTAX"
+   "global _process_audio_frame"
+   "_process_audio_frame:"
+   "  PUSH EBP"
+   "  MOV EBP, ESP"
+   "  SUB ESP, 16"
+   "  MOV EAX, [EBP + 8]   ; spectrum array"
+   "  MOV EDX, [EBP + 12]  ; array size"
+   "  FLD QWORD [EAX]      ; load spectrum[0]"
+   "  FCOMP QWORD [rel _BASS_THRESHOLD]"
+   "  FNSTSW AX"
+   "  SAHF"
+   "  JP .decay_flow"
+   "  JC .decay_flow"
+   ".beat_flow:"
+   "  CALL _trigger_glitch_vhs"
+   "  JMP .done"
+   ".decay_flow:"
+   "  XOR EAX, EAX"
+   ".done:"
+   "  MOV ESP, EBP"
+   "  POP EBP"
+   "  RET"
+   ""
+   ";; CLJS CORE CAROUSEL ROUTING"
+   "(defn navigate-to [db to-id]"
+   "  (let [curr (:active-slide db)]"
+   "    (-> db"
+   "        (assoc-in [:transition :status] :switching)"
+   "        (assoc-in [:transition :from] curr)"
+   "        (assoc-in [:transition :to] to-id))))"
+   ""
+   "(rf/reg-event-fx :carousel/go-to"
+   "  (fn [{:keys [db]} [_ id]]"
+   "    {:db (navigate-to db id)"
+   "     :dispatch-later [{:ms 750 :dispatch [:resolve id]}]}))"
+   ""
+   ";; STATUS: COMPILATION SUCCESSFUL"
+   ";; MEMORY OPTIMIZATION PASS... DONE"
+   ";; LOFI NOSTALGIA HUM GENERATED"
+   ";; BALLET PARTICLES SPAWNED: 120"
+   ";; VHS TRACKING LOCK STATUS: OK"
+   ";; -----------------------------------------"])
 
-(def vertex-shader
-  "attribute vec2 a_pos;
-   void main () {
-     gl_Position = vec4(a_pos, 0.0, 1.0);
-   }")
+;; Helper to repeat string
+(defn- str-repeat [s n]
+  (apply str (repeat n s)))
 
-(def fragment-shader
-  "precision highp float;
+;; --- Circular ASCII text ring drawing helper ---
+(defn- draw-ascii-ring! [ctx cx cy radius text-str angle-offset color scale-factor amp char-w]
+  (set! (.-fillStyle ctx) color)
+  (let [r (+ radius (* amp scale-factor))
+        num-chars (max 6 (int (/ (* 2 Math/PI r) (* char-w 1.05))))
+        len (count text-str)]
+    (dotimes [j num-chars]
+      (let [char-idx (mod j len)
+            char-to-draw (str (.charAt text-str char-idx))
+            angle (+ angle-offset (* j (/ (* 2 Math/PI) num-chars)))
+            px (+ cx (* (js/Math.cos angle) r))
+            py (+ cy (* (js/Math.sin angle) r))]
+        (.fillText ctx char-to-draw px py)))))
 
-   uniform vec2  u_res;
-   uniform float u_time;
-   uniform float u_bass;
-   uniform float u_mid;
-   uniform float u_high;
-   uniform float u_level;
-   uniform float u_bands[48];
-
-   float hash (vec2 p) {
-     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-   }
-
-   void main () {
-     vec2  p = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
-     float t = u_time;
-     float d = length(p);
-     float a = atan(p.y, p.x);
-
-     vec3 col = mix(vec3(0.012, 0.012, 0.028), vec3(0.024, 0.022, 0.020), d * 0.6);
-
-     float rotA  = a + t * 0.06;
-     float idx   = mod(rotA / 6.283185307, 1.0);
-     float band  = 0.0;
-     int   iidx  = int(idx * 48.0);
-     for (int i = 0; i < 48; i++) {
-       if (i == iidx) { band = u_bands[i]; }
-     }
-     float len   = 0.20 + band * 0.62;
-     float bar   = smoothstep(0.011, 0.0, abs(d - len));
-     float tip   = smoothstep(0.022, 0.0, abs(d - (len + 0.014)));
-     vec3  barCol = mix(vec3(0.984, 0.529, 0.369), vec3(0.51, 0.37, 1.0), idx);
-     col += bar * barCol * (0.16 + u_mid * 1.3);
-     col += tip * vec3(0.96) * (0.06 + u_high * 0.8);
-
-     float pulse = 0.5 + 0.5 * sin(t * 0.7);
-     float ringD = mod(d - t * 0.05, 0.12);
-     float ring  = smoothstep(0.0025, 0.0, abs(ringD - 0.001));
-     col += ring * mix(vec3(0.984, 0.529, 0.369), vec3(1.0), u_bass) * 0.25 * (1.0 - d);
-
-     col += vec3(0.984, 0.529, 0.369) * (0.05 + u_bass * 0.45) * exp(-d * 9.0);
-     col += vec3(0.984, 0.529, 0.369) * 0.02 * pulse * exp(-d * 3.0);
-
-     float n = hash(gl_FragCoord.xy + fract(t) * 271.0);
-     col += (n - 0.5) * 0.035;
-
-     col *= 1.0 + u_level * 0.12;
-     col *= 1.0 - smoothstep(0.55, 1.15, d);
-
-     gl_FragColor = vec4(col, 1.0);
-   }")
-
-;; --- WebGL plumbing ---
-
-(defn- compile-shader! [gl type source]
-  (let [shader (.createShader gl type)]
-    (.shaderSource gl shader source)
-    (.compileShader gl shader)
-    (when-not (.getShaderParameter gl shader (.-COMPILE_STATUS gl))
-      (js/console.warn "shader compile error:" (.getShaderInfoLog gl shader)))
-    shader))
-
-(defn- build-program! [gl]
-  (let [vs   (compile-shader! gl (.-VERTEX_SHADER gl) vertex-shader)
-        fs   (compile-shader! gl (.-FRAGMENT_SHADER gl) fragment-shader)
-        prog (.createProgram gl)]
-    (.attachShader gl prog vs)
-    (.attachShader gl prog fs)
-    (.linkProgram gl prog)
-    (when-not (.getProgramParameter gl prog (.-LINK_STATUS gl))
-      (js/console.warn "program link error:" (.getProgramInfoLog gl prog)))
-    prog))
-
-(defn- setup-buffer! [gl]
-  (let [buf   (.createBuffer gl)
-        verts (js/Float32Array. #js [-1 -1 3 -1 -1 3])]
-    (.bindBuffer gl (.-ARRAY_BUFFER gl) buf)
-    (.bufferData gl (.-ARRAY_BUFFER gl) verts (.-STATIC_DRAW gl))
-    buf))
-
-(defn- start-gl! [gl prog raf-state]
-  (let [u-res   (.getUniformLocation gl prog "u_res")
-        u-time  (.getUniformLocation gl prog "u_time")
-        u-bass  (.getUniformLocation gl prog "u_bass")
-        u-mid   (.getUniformLocation gl prog "u_mid")
-        u-high  (.getUniformLocation gl prog "u_high")
-        u-level (.getUniformLocation gl prog "u_level")
-        u-bands (.getUniformLocation gl prog "u_bands")
-        bands   (js/Float32Array. audio/band-count)
-        silence (js/Float32Array. audio/band-count)
-        state   (atom {:bass 0.0 :mid 0.0 :high 0.0 :level 0.0})]
-    (.useProgram gl prog)
-    (let [a-pos (.getAttribLocation gl prog "a_pos")]
-      (.enableVertexAttribArray gl a-pos)
-      (.vertexAttribPointer gl a-pos 2 (.-FLOAT gl) false 0 0))
+;; --- Render function for ASCII Visualizer Canvas ---
+(defn- draw-ascii-terminal! [canvas raf-state theme]
+  (let [ctx (.getContext canvas "2d")
+        char-h 14
+        ;; Set font to measure Monaco/monospace character width
+        _ (set! (.-font ctx) "11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace")
+        char-w (.-width (.measureText ctx "M"))]
     (letfn [(frame []
-              (let [spec (audio/spectrum!)]
-                (when spec
-                  (reset! state spec)
-                  (.set bands (:bands spec))))
-              (.viewport gl 0 0 (.-width (.-canvas gl)) (.-height (.-canvas gl)))
-              (.uniform2f gl u-res (.-width (.-canvas gl)) (.-height (.-canvas gl)))
-              (.uniform1f gl u-time (/ (.now js/performance) 1000.0))
-              (.uniform1f gl u-bass (:bass @state))
-              (.uniform1f gl u-mid (:mid @state))
-              (.uniform1f gl u-high (:high @state))
-              (.uniform1f gl u-level (:level @state))
-              (.uniform1fv gl u-bands (if (audio/running?) bands silence))
-              (.drawArrays gl (.-TRIANGLES gl) 0 3)
-              (reset! raf-state (js/requestAnimationFrame frame)))]
-      (frame))))
-
-;; --- Canvas2D fallback ---
-
-(defn- start-2d! [canvas raf-state]
-  (let [ctx    (.getContext canvas "2d")
-        bands  (js/Float32Array. audio/band-count)
-        state  (atom {:bass 0.0})]
-    (letfn [(frame []
-              (let [w   (.-clientWidth canvas)
-                    h   (.-clientHeight canvas)
+              (let [w (.-clientWidth canvas)
+                    h (.-clientHeight canvas)
                     dpr (or (.-devicePixelRatio js/window) 1)
-                    spec (audio/spectrum!)]
-                (when spec
-                  (reset! state spec)
-                  (.set bands (:bands spec)))
-                (set! (.-width canvas) (* w dpr))
-                (set! (.-height canvas) (* h dpr))
-                (.setTransform ctx dpr 0 0 dpr 0 0)
-                (let [grad (.createRadialGradient ctx (/ w 2) (/ h 2) 0 (/ w 2) (/ h 2) (max w h))]
-                  (.addColorStop grad 0 "rgba(251,135,94,0.08)")
-                  (.addColorStop grad 1 "rgba(10,10,10,1)")
-                  (.fillRect ctx 0 0 w h)
-                  (.fillStyle ctx grad)
-                  (.fillRect ctx 0 0 w h))
-                (let [cx (/ w 2) cy (/ h 2)]
-                  (doseq [i (range audio/band-count)]
-                    (let [ang (/ (* i 2 Math/PI) audio/band-count)
-                          len (* (Math/min w h) (+ 0.10 (* 0.30 (aget bands i))))
-                          x2 (+ cx (* (Math/cos ang) len))
-                          y2 (+ cy (* (Math/sin ang) len))]
-                      (set! (.-strokeStyle ctx)
-                            (str "rgba(251,135,94," (+ 0.25 (* 0.75 (aget bands i))) ")"))
-                      (set! (.-lineWidth ctx) 2)
-                      (.beginPath ctx)
-                      (.moveTo ctx cx cy)
-                      (.lineTo ctx x2 y2)
-                      (.stroke ctx))))
+                    cols (max 20 (int (js/Math.floor (/ w char-w))))
+                    rows (max 10 (int (js/Math.floor (/ h char-h))))]
+                ;; Handle resizing
+                (when (or (not= (.-width canvas) (* w dpr))
+                          (not= (.-height canvas) (* h dpr)))
+                  (set! (.-width canvas) (* w dpr))
+                  (set! (.-height canvas) (* h dpr))
+                  (.scale ctx dpr dpr))
+
+                ;; CRT trails / black/cream fade
+                (set! (.-font ctx) "11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace")
+                (set! (.-fillStyle ctx) (if (= theme :dark) "rgba(10, 10, 10, 0.22)" "rgba(250, 250, 250, 0.22)"))
+                (.fillRect ctx 0 0 w h)
+
+                ;; Spectrum data fetch
+                (let [playing? (audio/running?)
+                      spec (if playing?
+                             (audio/spectrum!)
+                             (let [t (/ (.now js/performance) 1000.0)
+                                   mock-bands (js/Float32Array. 48)]
+                               (dotimes [i 48]
+                                 (aset mock-bands i (+ 0.02 (* 0.03 (js/Math.sin (+ t (* i 0.15)))))))
+                               {:bands mock-bands
+                                :bass  (+ 0.04 (* 0.02 (js/Math.sin t)))
+                                :mid   (+ 0.03 (* 0.02 (js/Math.sin (* t 1.25))))
+                                :high  (+ 0.01 (* 0.01 (js/Math.sin (* t 1.5))))
+                                :level (+ 0.03 (* 0.02 (js/Math.sin t)))}))
+                      ;; Colors depending on theme
+                      normal-color (if (= theme :dark) "rgba(250, 250, 250, 0.8)" "rgba(10, 10, 10, 0.8)")
+                      brand-color  (if (= theme :dark) "rgba(251, 135, 94, 0.95)" "rgba(230, 80, 40, 0.95)")
+                      purple-accent (if (= theme :dark) "rgba(187, 153, 255, 0.9)" "rgba(120, 60, 200, 0.9)")
+                      dim-color    (if (= theme :dark) "rgba(250, 250, 250, 0.28)" "rgba(10, 10, 10, 0.28)")]
+
+                  ;; Update scrolling position of IR Code
+                  (swap! view-state update :scroll-pos #(+ % 0.03 (* (:level spec) 0.5)))
+
+                  ;; 1. Header (Line 1 & 2)
+                  (set! (.-fillStyle ctx) normal-color)
+                  (.fillText ctx (str-repeat "=" cols) 4 14)
+                  (let [bass-pct (int (* (:bass spec) 100))
+                        bass-bars (int (* (:bass spec) 10))
+                        bass-str (str "[" (str-repeat "=" (max 0 (min 10 bass-bars))) (str-repeat " " (max 0 (min 10 (- 10 bass-bars)))) "]")
+                        header-text (str "[UJ-COMPILER DECK]   STATUS: " (if playing? "LIVE FEED" "IDLE STBY")
+                                         " | THEME: " (if (= theme :dark) "CRT-DARK" "E-PAPER")
+                                         " | BASS: " bass-str " " bass-pct "%"
+                                         " | LVL: " (int (* (:level spec) 100)) "%")]
+                    (.fillText ctx header-text 4 28))
+                  (.fillText ctx (str-repeat "=" cols) 4 42)
+
+                  ;; 2. Footer (Bottom lines)
+                  (let [footer-y (* (- rows 2) char-h)]
+                    (.fillText ctx (str-repeat "=" cols) 4 footer-y)
+                    (let [time-str (.toLocaleTimeString (js/Date.))
+                          footer-text (str "[TRANSMISSION DECK sn-0982]  "
+                                           " -- TIME: " time-str
+                                           " -- FPS: 60"
+                                           " -- AUDIO DECAY: AUTO"
+                                           " -- CHAR GRID: " cols "x" rows)]
+                      (.fillText ctx footer-text 4 (+ footer-y char-h))))
+
+                  ;; 3. Main columns
+                  (let [col-split (int (* cols 0.45))
+                        col-start (inc col-split)
+                        main-start-row 4
+                        main-end-row (- rows 3)]
+
+                    ;; --- LEFT SIDE: Audio-Reactive ASCII Vinyl Record (discrete Blonde / pgLang theme) ---
+                    (let [total-bars (- main-end-row main-start-row)
+                          time-sec (/ (.now js/performance) 1000.0)
+                          spin-angle (* time-sec 0.6)
+                          cx (int (* col-split char-w 0.5))
+                          cy (int (* (+ main-start-row (/ total-bars 2)) char-h))
+                          bass-amp (:bass spec)
+                          mid-amp (:mid spec)
+                          high-amp (:high spec)
+                          level-amp (:level spec)
+                          scale-r (js/Math.min 1.0 (/ (* col-split char-w) 480.0))]
+                      
+                      ;; Spindle center hole
+                      (set! (.-fillStyle ctx) brand-color)
+                      (.fillText ctx "O" cx cy)
+                      
+                      ;; Concentric text rings representing the vinyl (featuring circular lyric streams)
+                      (draw-ascii-ring! ctx cx cy (* 24 scale-r) "UNTILJAPAN • " (* -1.0 spin-angle) normal-color (* 4.0 scale-r) level-amp char-w)
+                      (draw-ascii-ring! ctx cx cy (* 40 scale-r) "- • - • " spin-angle dim-color (* 6.0 scale-r) high-amp char-w)
+                      (draw-ascii-ring! ctx cx cy (* 60 scale-r) "UNTILJAPAN • UJ-2024 • " (* 0.7 spin-angle) normal-color (* 8.0 scale-r) mid-amp char-w)
+                      (draw-ascii-ring! ctx cx cy (* 80 scale-r) "• . • . " (* -0.5 spin-angle) dim-color (* 10.0 scale-r) mid-amp char-w)
+                      (draw-ascii-ring! ctx cx cy (* 100 scale-r) "UNTILJAPAN • UJ-RECORD-DECK • " (* 0.4 spin-angle) brand-color (* 12.0 scale-r) bass-amp char-w)
+                      (draw-ascii-ring! ctx cx cy (* 118 scale-r) "██░░██░░" (* -0.3 spin-angle) dim-color (* 15.0 scale-r) bass-amp char-w)
+                      
+                      ;; Mechanical tone arm/stylus riding on the record
+                      (let [arm-tremble (* 2.0 bass-amp (js/Math.sin (* time-sec 60.0)))
+                            arm-color dim-color
+                            stylus-color brand-color]
+                        (set! (.-fillStyle ctx) arm-color)
+                        ;; Base pivot
+                        (.fillText ctx "O====" (+ cx (* 90 scale-r)) (- cy (* 110 scale-r)))
+                        ;; Tone arm pipe pieces
+                        (.fillText ctx "\\\\" (+ cx (* 90 scale-r) arm-tremble) (- cy (* 96 scale-r)))
+                        (.fillText ctx " \\\\" (+ cx (* 86 scale-r) arm-tremble) (- cy (* 82 scale-r)))
+                        (.fillText ctx "  \\\\" (+ cx (* 82 scale-r) arm-tremble) (- cy (* 68 scale-r)))
+                        (.fillText ctx "   \\\\" (+ cx (* 78 scale-r) arm-tremble) (- cy (* 54 scale-r)))
+                        (set! (.-fillStyle ctx) stylus-color)
+                        (.fillText ctx "    \\===*[Stylus]" (+ cx (* 74 scale-r) arm-tremble) (- cy (* 40 scale-r)))))
+
+                    ;; Divider Line
+                    (set! (.-fillStyle ctx) dim-color)
+                    (dotimes [i (- main-end-row main-start-row)]
+                      (let [row-y (+ main-start-row i)]
+                        (.fillText ctx "|" (* col-split char-w) (* row-y char-h))))
+
+                    ;; --- RIGHT SIDE: scrolling IR Code ---
+                    (let [total-code-rows (- main-end-row main-start-row)
+                          scroll-idx @view-state
+                          start-offset (:scroll-pos scroll-idx)]
+                      (dotimes [i total-code-rows]
+                        (let [row-y (+ main-start-row i)
+                              line-idx (mod (int (+ i start-offset)) (count ir-code-source))
+                              line-str (nth ir-code-source line-idx)
+                              ;; Simple highlight check
+                              color (cond
+                                      (or (.includes line-str ";;") (.includes line-str ";")) dim-color
+                                      (or (.includes line-str "define") (.includes line-str "defn")) brand-color
+                                      (or (.includes line-str "MOV") (.includes line-str "RET") (.includes line-str "PUSH")) purple-accent
+                                      :else normal-color)]
+                          (set! (.-fillStyle ctx) color)
+                          (.fillText ctx line-str (* (+ col-split 2) char-w) (* row-y char-h)))))))
+
                 (reset! raf-state (js/requestAnimationFrame frame))))]
       (frame))))
 
-;; --- Canvas component ---
-
+;; --- Setup Initial Size Helper ---
 (defn- setup-size! [canvas]
   (let [dpr (or (.-devicePixelRatio js/window) 1)]
     (set! (.-width canvas) (* (.-clientWidth canvas) dpr))
     (set! (.-height canvas) (* (.-clientHeight canvas) dpr))))
 
+;; --- Visualizer Canvas Component ---
 (defn visualizer-canvas []
-  (r/create-class
-   {:component-did-mount
-    (fn [this]
-      (let [canvas    (rdom/dom-node this)
-            raf       (atom nil)
-            resize-fn (fn [] (setup-size! canvas))]
-        (setup-size! canvas)
-        (js/addEventListener "resize" resize-fn)
-        (if-let [gl (.getContext canvas "webgl" #js {:antialias false :alpha false})]
-          (let [prog (build-program! gl)]
-            (setup-buffer! gl)
-            (start-gl! gl prog raf))
-          (start-2d! canvas raf))
-        (reset! view-state
-                {:raf raf
-                 :cleanup (fn []
-                            (js/removeEventListener "resize" resize-fn)
-                            (when @raf
-                              (js/cancelAnimationFrame @raf)
-                              (reset! raf nil)))})))
-    :component-will-unmount
-    (fn []
-      (when-let [cleanup (:cleanup @view-state)]
-        (cleanup)
-        (reset! view-state {:raf nil :cleanup nil})))
-    :reagent-render
-    (fn [] [:canvas {:class (atoms/cx "absolute inset-0 w-full h-full block")}])}))
+  (let [theme (rf/subscribe [:theme])]
+    (r/create-class
+     {:component-did-mount
+      (fn [this]
+        (let [canvas (rdom/dom-node this)
+              raf (atom nil)]
+          (setup-size! canvas)
+          (draw-ascii-terminal! canvas raf @theme)
+          (swap! view-state assoc :raf raf :cleanup (fn []
+                                                      (when @raf
+                                                        (js/cancelAnimationFrame @raf)
+                                                        (reset! raf nil))))))
+      :component-did-update
+      (fn [this _]
+        ;; Re-trigger loop if theme changes to update color styles instantly
+        (let [canvas (rdom/dom-node this)
+              _ (when-let [c (:cleanup @view-state)] (c))
+              raf (atom nil)]
+          (draw-ascii-terminal! canvas raf @theme)
+          (swap! view-state assoc :raf raf :cleanup (fn []
+                                                      (when @raf
+                                                        (js/cancelAnimationFrame @raf)
+                                                        (reset! raf nil))))))
+      :component-will-unmount
+      (fn []
+        (when-let [cleanup (:cleanup @view-state)]
+          (cleanup)
+          (swap! view-state assoc :raf nil :cleanup nil)))
+      :reagent-render
+      (fn []
+        [:canvas {:class (atoms/cx "absolute inset-0 w-full h-[120%] -top-[10%] block will-change-transform")
+                 :style {:transform "translateY(calc(var(--scroll-y, 0px) * 0.2))"}}])})))
 
-;; --- Overlay controls ---
-
+;; --- Play/Pause Audio Controls ---
 (def play-button-layers
   {:layout      "w-16 h-16 rounded-full border flex items-center justify-center"
    :aesthetic   "border-content/30 text-content"
@@ -221,7 +327,7 @@
   (let [audio (rf/subscribe [:audio-state])]
     (fn []
       (let [{:keys [playing? volume]} @audio]
-        [:div {:class (atoms/cx "flex items-center gap-8")}
+        [:div {:class (atoms/cx "flex items-center gap-8 bg-base/80 backdrop-blur-md px-6 py-3 rounded-full border border-content/10")}
          [:button {:class (atoms/cx (:layout play-button-layers)
                                    (:aesthetic play-button-layers)
                                    (:interactive play-button-layers)
@@ -239,23 +345,32 @@
           (when playing?
             [:span {:class (atoms/cx "w-2 h-2 rounded-full bg-brand animate-pulse")}])
           [:span {:class (atoms/cx (if playing? "text-brand" "text-content/40"))}
-           (if playing? "Live — Synthetic Ambience" "Tap to Listen")]]]))))
+           (if playing? "Live — Generative Ambient" "Tap to Listen")]]]))))
 
-;; --- Slide ---
-
+;; --- Visualizer Slide ---
 (defn slide-visualizer []
-  (let [playing? (rf/subscribe [:audio-playing?])]
+  (let [playing? (rf/subscribe [:audio-playing?])
+        theme (rf/subscribe [:theme])]
     (fn []
       [:section {:data-slide "visualizer"
-                 :class (atoms/cx (:layout slide-layers) (:aesthetic slide-layers) (:interactive slide-layers))}
+                 :class (atoms/cx (:layout slide-layers) (:aesthetic slide-layers) (:interactive slide-layers) "crt-effect crt-flicker")}
        [visualizer-canvas]
-       [:div {:class (atoms/cx "absolute inset-0 z-10 pointer-events-none flex flex-col items-center justify-center")}
-        [:p {:class (atoms/cx "font-serif text-4xl md:text-6xl text-content/90 tracking-widest text-center px-6 transition-all duration-700"
-                              (if @playing? "opacity-40 scale-95" "opacity-100 scale-100 animate-pulse-soft"))}
-         "The Void — Chapter +1"]
-        [:p {:class (atoms/cx "mt-6 text-[10px] tracking-[0.5em] uppercase text-content/50")}
-         "Audio-reactive visual field"]]
-       [:div {:class (atoms/cx "absolute inset-x-0 bottom-12 z-20 flex justify-center")}
+       
+       ;; Retro text label overlays
+       [:div {:class (atoms/cx "absolute top-24 left-10 z-20 pointer-events-none font-mono text-[9px] tracking-[0.3em] uppercase opacity-40")}
+        "// PORT COMPILATION ENGINE"]
+       
+       [:div {:class (atoms/cx "absolute inset-0 z-10 pointer-events-none flex flex-col items-center justify-center opacity-0 transition-opacity duration-[2000ms] ease-out [.slide-in-view_&]:opacity-100 delay-500")
+              :style {:transform "translateY(calc(var(--scroll-y, 0px) * -0.1))"}}
+        [:p {:class (atoms/cx "font-serif text-4xl md:text-6xl text-content/95 tracking-widest text-center px-6 transition-all duration-700"
+                              (if @playing? "opacity-20 scale-95" "opacity-100 scale-100 animate-pulse-soft"))}
+         "The Void"]
+        [:p {:class (atoms/cx "mt-6 text-[10px] tracking-[0.5em] uppercase text-content/50 font-sans")}
+         "Compiler IR & ASCII Spectrum Deck"]]
+
+       ;; Controls overlay
+       [:div {:class (atoms/cx "absolute inset-x-0 bottom-12 z-20 flex justify-center opacity-0 translate-y-12 transition-all duration-[1000ms] ease-out [.slide-in-view_&]:opacity-100 [.slide-in-view_&]:translate-y-0 delay-[1000ms]")}
         [audio-controls]]
-       [:div {:class (atoms/cx "absolute top-24 right-8 md:right-12 z-20 text-[9px] tracking-[0.4em] uppercase text-content/40 [writing-mode:vertical-rl] select-none")}
+
+       [:div {:class (atoms/cx "absolute top-24 right-8 md:right-12 z-20 text-[9px] tracking-[0.4em] uppercase text-content/40 [writing-mode:vertical-rl] select-none opacity-0 transition-all duration-1000 ease-out [.slide-in-view_&]:opacity-100 delay-[1200ms]")}
         "虚空 — The Void"]])))

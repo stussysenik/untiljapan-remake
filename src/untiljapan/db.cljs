@@ -13,4 +13,14 @@
    :newsletter   {:status :idle
                   :email  ""}
    :audio        {:playing? false
-                  :volume   0.6}})
+                  :volume   0.6}
+   :transition   {:status :idle ; :idle, :switching, :resolving
+                  :from   nil
+                  :to     nil}
+   :pitch-panel  {:visible?    true
+                  :animations? true
+                  :grid-lines? true
+                  :hero?       true
+                  :music?      true
+                  :newsletter? true
+                  :visualizer? true}})

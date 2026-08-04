@@ -30,22 +30,42 @@
 
 ;; --- carousel ---
 
+(rf/reg-fx
+ :audio/play-switch-sound
+ (fn [_]
+   (audio/play-switch-sound!)))
+
 (rf/reg-event-db
  :set-active-slide
  (fn [db [_ id]]
    (assoc db :active-slide id)))
 
-(rf/reg-fx
- :carousel/scroll-to
- (fn [idx]
-   (when-let [el (.getElementById js/document "carousel")]
-     (.scrollTo el #js {:left (* idx (.-clientWidth el)) :behavior "smooth"}))))
-
 (rf/reg-event-fx
  :carousel/go-to
  (fn [{:keys [db]} [_ id]]
-   (when-let [idx (index-of-slide (:slides db) id)]
-     {:fx [[:carousel/scroll-to idx]]})))
+   (let [current-slide (:active-slide db)
+         transition-status (get-in db [:transition :status] :idle)]
+     (if (or (= id current-slide) (not= transition-status :idle))
+       {}
+       {:db (-> db
+                (assoc-in [:transition :status] :switching)
+                (assoc-in [:transition :from] current-slide)
+                (assoc-in [:transition :to] id))
+        :fx [[:audio/play-switch-sound nil]]
+        :dispatch-later [{:ms 750 :dispatch [:carousel/resolve-navigation id]}]}))))
+
+(rf/reg-event-fx
+ :carousel/resolve-navigation
+ (fn [{:keys [db]} [_ id]]
+   {:db (-> db
+            (assoc :active-slide id)
+            (assoc-in [:transition :status] :resolving))
+    :dispatch-later [{:ms 450 :dispatch [:carousel/finish-navigation]}]}))
+
+(rf/reg-event-db
+ :carousel/finish-navigation
+ (fn [db _]
+   (assoc-in db [:transition :status] :idle)))
 
 (defn- neighbor-index [db dir]
   (let [idx (or (index-of-slide (:slides db) (:active-slide db)) 0)
@@ -55,12 +75,16 @@
 (rf/reg-event-fx
  :carousel/next
  (fn [{:keys [db]} _]
-   {:fx [[:carousel/scroll-to (neighbor-index db 1)]]}))
+   (let [idx (neighbor-index db 1)
+         id  (:id (nth (:slides db) idx))]
+     {:dispatch [:carousel/go-to id]})))
 
 (rf/reg-event-fx
  :carousel/prev
  (fn [{:keys [db]} _]
-   {:fx [[:carousel/scroll-to (neighbor-index db -1)]]}))
+   (let [idx (neighbor-index db -1)
+         id  (:id (nth (:slides db) idx))]
+     {:dispatch [:carousel/go-to id]})))
 
 ;; --- newsletter ---
 
@@ -112,3 +136,8 @@
  (fn [{:keys [db]} [_ v]]
    {:db (assoc-in db [:audio :volume] v)
     :fx [[:audio/engine-volume v]]}))
+
+(rf/reg-event-db
+ :pitch-panel/toggle
+ (fn [db [_ key]]
+   (update-in db [:pitch-panel key] not)))

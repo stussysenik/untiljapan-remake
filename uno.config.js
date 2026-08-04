@@ -8,8 +8,9 @@ export default defineConfig({
     presetWebFonts({
       provider: 'google',
       fonts: {
-        sans: 'Roboto',
-        serif: 'Judson',
+        sans: 'Inter:200,300,400,500,600',
+        serif: 'Cormorant Garamond:300,400,500,600,700',
+        mono: 'IBM Plex Mono:300,400,500,600',
       },
     }),
   ],
