@@ -38,3 +38,7 @@
 (rf/reg-sub
  :audio-playing?
  (fn [db _] (get-in db [:audio :playing?])))
+
+(rf/reg-sub
+ :theme
+ (fn [db _] (:theme db)))

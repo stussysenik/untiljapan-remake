@@ -3,3 +3,4 @@ public/js/compiled/
 .shadow-cljs/
 current_site.html
 .DS_Store
+.vercel

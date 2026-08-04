@@ -9,6 +9,7 @@
 (def default-db
   {:active-slide :hero
    :slides       slides
+   :theme        :dark
    :newsletter   {:status :idle
                   :email  ""}
    :audio        {:playing? false

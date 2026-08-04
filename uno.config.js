@@ -18,6 +18,8 @@ export default defineConfig({
       silentblack: '#0a0a0a',
       silentwhite: '#fafafa',
       brand: '#fb875e',
+      base: 'rgba(var(--c-bg), %alpha)',
+      content: 'rgba(var(--c-fg), %alpha)',
     },
   },
   rules: [
@@ -27,6 +29,19 @@ export default defineConfig({
   preflights: [
     {
       getCSS: () => `
+        :root {
+          --c-bg: 250, 250, 250;
+          --c-fg: 10, 10, 10;
+        }
+        :root.dark {
+          --c-bg: 10, 10, 10;
+          --c-fg: 250, 250, 250;
+        }
+        body {
+          background-color: rgba(var(--c-bg), 1);
+          color: rgba(var(--c-fg), 1);
+          transition: background-color 0.7s ease, color 0.7s ease;
+        }
         @keyframes pulse-soft { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
         @keyframes spin { to { transform: rotate(360deg) } }
       `,

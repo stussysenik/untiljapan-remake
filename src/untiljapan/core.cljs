@@ -13,7 +13,7 @@
 
 (def carousel-layers
   {:layout      "flex overflow-x-auto overflow-y-hidden w-screen h-screen snap-x snap-mandatory scrollbar-hide"
-   :aesthetic   "bg-silentblack"
+   :aesthetic   "bg-base"
    :interactive ""})
 
 (defonce ^:private observer (atom nil))

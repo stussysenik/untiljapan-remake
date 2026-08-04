@@ -7,7 +7,7 @@
 
 (def slide-layers
   {:layout      "relative w-screen h-screen flex flex-col items-center justify-center shrink-0 snap-center overflow-hidden"
-   :aesthetic   "bg-silentblack text-silentwhite"
+   :aesthetic   "bg-base text-content"
    :interactive ""})
 
 (defonce ^:private view-state (atom {:raf nil :cleanup nil}))
@@ -213,7 +213,7 @@
 
 (def play-button-layers
   {:layout      "w-16 h-16 rounded-full border flex items-center justify-center"
-   :aesthetic   "border-silentwhite/30 text-silentwhite"
+   :aesthetic   "border-content/30 text-content"
    :interactive "transition-all duration-500"
    :dynamic     ""})
 
@@ -231,14 +231,14 @@
                    :on-click #(rf/dispatch [:audio/toggle])}
           (if playing? [atoms/icon-pause] [atoms/icon-play])]
          [:div {:class (atoms/cx "flex items-center gap-3")}
-          [:span {:class (atoms/cx "text-[9px] tracking-[0.3em] uppercase text-silentwhite/50")} "Vol"]
+          [:span {:class (atoms/cx "text-[9px] tracking-[0.3em] uppercase text-content/50")} "Vol"]
           [:input {:class "volume w-28"
                    :type "range" :min 0 :max 1 :step 0.01 :value volume
                    :on-change #(rf/dispatch [:audio/set-volume (js/parseFloat (.. % -target -value))])}]]
          [:div {:class (atoms/cx "flex items-center gap-2 text-[9px] tracking-[0.3em] uppercase")}
           (when playing?
             [:span {:class (atoms/cx "w-2 h-2 rounded-full bg-brand animate-pulse")}])
-          [:span {:class (atoms/cx (if playing? "text-brand" "text-silentwhite/40"))}
+          [:span {:class (atoms/cx (if playing? "text-brand" "text-content/40"))}
            (if playing? "Live — Synthetic Ambience" "Tap to Listen")]]]))))
 
 ;; --- Slide ---
@@ -250,12 +250,12 @@
                  :class (atoms/cx (:layout slide-layers) (:aesthetic slide-layers) (:interactive slide-layers))}
        [visualizer-canvas]
        [:div {:class (atoms/cx "absolute inset-0 z-10 pointer-events-none flex flex-col items-center justify-center")}
-        [:p {:class (atoms/cx "font-serif text-4xl md:text-6xl text-silentwhite/90 tracking-widest text-center px-6 transition-all duration-700"
+        [:p {:class (atoms/cx "font-serif text-4xl md:text-6xl text-content/90 tracking-widest text-center px-6 transition-all duration-700"
                               (if @playing? "opacity-40 scale-95" "opacity-100 scale-100 animate-pulse-soft"))}
          "The Void — Chapter +1"]
-        [:p {:class (atoms/cx "mt-6 text-[10px] tracking-[0.5em] uppercase text-silentwhite/50")}
+        [:p {:class (atoms/cx "mt-6 text-[10px] tracking-[0.5em] uppercase text-content/50")}
          "Audio-reactive visual field"]]
        [:div {:class (atoms/cx "absolute inset-x-0 bottom-12 z-20 flex justify-center")}
         [audio-controls]]
-       [:div {:class (atoms/cx "absolute top-24 right-8 md:right-12 z-20 text-[9px] tracking-[0.4em] uppercase text-silentwhite/40 [writing-mode:vertical-rl] select-none")}
+       [:div {:class (atoms/cx "absolute top-24 right-8 md:right-12 z-20 text-[9px] tracking-[0.4em] uppercase text-content/40 [writing-mode:vertical-rl] select-none")}
         "虚空 — The Void"]])))

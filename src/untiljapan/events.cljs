@@ -8,9 +8,25 @@
        (map-indexed (fn [i s] [i (:id s)]))
        (some (fn [[i sid]] (when (= sid id) i)))))
 
-(rf/reg-event-db
+(rf/reg-fx
+ :theme/set-class
+ (fn [theme]
+   (if (= theme :dark)
+     (.add (.-classList (.-documentElement js/document)) "dark")
+     (.remove (.-classList (.-documentElement js/document)) "dark"))))
+
+(rf/reg-event-fx
  :initialize-db
- (fn [_ _] db/default-db))
+ (fn [_ _]
+   {:db db/default-db
+    :fx [[:theme/set-class (:theme db/default-db)]]}))
+
+(rf/reg-event-fx
+ :theme/toggle
+ (fn [{:keys [db]} _]
+   (let [new-theme (if (= (:theme db) :dark) :light :dark)]
+     {:db (assoc db :theme new-theme)
+      :fx [[:theme/set-class new-theme]]})))
 
 ;; --- carousel ---
 
