@@ -15,3 +15,50 @@ body {
   -ms-overflow-style: none;  /* IE and Edge */
   scrollbar-width: none;  /* Firefox */
 }
+
+/* Dynamic progress fill driven by the --progress CSS var (Re-frame :dynamic layer) */
+.progress-fill {
+  width: var(--progress, 0%);
+  transition: width .7s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Volume slider */
+input[type="range"].volume {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].volume::-webkit-slider-runnable-track {
+  height: 1px;
+  background: rgba(250, 250, 250, .25);
+}
+
+input[type="range"].volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fb875e;
+  margin-top: -4.5px;
+  transition: transform .2s ease;
+}
+
+input[type="range"].volume:hover::-webkit-slider-thumb {
+  transform: scale(1.35);
+}
+
+input[type="range"].volume::-moz-range-track {
+  height: 1px;
+  background: rgba(250, 250, 250, .25);
+}
+
+input[type="range"].volume::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: none;
+  border-radius: 50%;
+  background: #fb875e;
+}
