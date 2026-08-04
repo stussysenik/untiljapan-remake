@@ -1,0 +1,22 @@
+{
+  "name": "untiljapan-remake",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "unocss src/**/*.cljs -o public/uno.css && shadow-cljs compile app",
+    "dev": "shadow-cljs watch app"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@unocss/cli": "^66.7.5",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "shadow-cljs": "^3.4.12",
+    "unocss": "^66.7.5"
+  }
+}

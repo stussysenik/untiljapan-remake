@@ -1,0 +1,23 @@
+# UntilJapan Remake — Single Source of Truth
+
+## Thesis
+Transform the standard vertical artist site `untiljapan.xyz` into a "silent luxury" horizontal carousel experience.
+
+## Canon
+- **Tech Stack**: ClojureScript + shadow-cljs + UnoCSS (Tachyons pattern) + Reagent + Re-frame.
+- **The 4-Layer CSS Matrix**: CSS classes must be explicitly separated in Clojure vectors:
+  - `:layout`
+  - `:aesthetic`
+  - `:interactive`
+  - `:dynamic`
+- **Component Domain**: Atoms, Molecules, Slides.
+- **Design Voice**: Awwwards-level, neutral interface. The artboard is the focus.
+- **Scroll**: Horizontal snapping (CSS snap-x or GSAP).
+
+## Decisions
+- **D1 (2026-08-04)**: Use UnoCSS and native CSS scroll-snapping for the V1 MVP to limit JS payload and maintain high FPS.
+
+## Roadmap (The Waves)
+- **Wave 1**: Structural skeleton and horizontal snap (Completed).
+- **Wave 2**: Re-frame integration for dynamic state.
+- **Wave 3**: Immersive WebGL/Audio visualizer slide.
