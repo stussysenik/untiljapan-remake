@@ -1,0 +1,1402 @@
+{
+  "runs": [
+    {
+      "at": "2026-08-05T00:15:25.009Z",
+      "total": 1821,
+      "delta": 1821,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1821 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": false,
+          "metric": "src/untiljapan/components/atoms.cljs: px-12 md:px-20 | src/untiljapan/components/atoms.cljs: 0 0 24 24 | src/untiljapan/components/atoms.cljs: w-4 h-4 fill-current translate-x-px | src/untiljapan/components/atoms.cljs: M8 5v14l11-7z | src/untiljapan/components/atoms.cljs: 0 0 24 24"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R5",
+          "pass": false,
+          "metric": "test compile failed"
+        },
+        {
+          "id": "R6",
+          "pass": false,
+          "metric": "test compile failed"
+        }
+      ],
+      "resume": "Fix failing requirements: R3, R5, R6"
+    },
+    {
+      "at": "2026-08-05T00:17:43.088Z",
+      "total": 1821,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1821 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": false,
+          "metric": "src/untiljapan/components/atoms.cljs: w-4 h-4 fill-current | src/untiljapan/components/molecules.cljs: absolute top-0 inset-x-0 flex justify-between items-center px-12 md:px-20 py-8 select-none  | src/untiljapan/components/molecules.cljs: mix-blend-difference text-white font-serif tracking-[0.35em] uppercase | src/untiljapan/components/molecules.cljs: cursor-pointer hover:text-brand transition-colors duration-300 | src/untiljapan/components/molecules.cljs: text-[10px] font-sans tracking-[0.3em] uppercase font-light"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R5",
+          "pass": false,
+          "metric": "no summary found"
+        },
+        {
+          "id": "R6",
+          "pass": false,
+          "metric": "no summary found"
+        }
+      ],
+      "resume": "Fix failing requirements: R3, R5, R6"
+    },
+    {
+      "at": "2026-08-05T00:19:07.202Z",
+      "total": 1821,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1821 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": false,
+          "metric": "src/untiljapan/components/molecules.cljs: absolute top-0 inset-x-0 flex justify-between items-center px-12 md:px-20 py-8 select-none  | src/untiljapan/components/molecules.cljs: absolute -bottom-2 left-0 h-px bg-brand transition-all duration-500 | src/untiljapan/components/molecules.cljs: absolute bottom-0 inset-x-0 h-px bg-content/15  | src/untiljapan/components/molecules.cljs: absolute bottom-12 left-12 md:bottom-16 md:left-20 flex items-end gap-3  | src/untiljapan/components/molecules.cljs: absolute top-4 bottom-4 right-0 w-[92%] aspect-square rounded-full bg-[#121212] z-0 transition-all duration-700 cubic-bezier(0.16, 1, 0.3, 1) group-hover:translate-x-[45%] group-hover:rotate-180 flex items-center justify-center shadow-xl"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "Fix failing requirements: R3"
+    },
+    {
+      "at": "2026-08-05T00:20:09.888Z",
+      "total": 1821,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1821 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": false,
+          "metric": "src/untiljapan/components/molecules.cljs: absolute top-4 bottom-4 right-0 w-[92%] aspect-square rounded-full bg-[#121212] z-0 transition-all duration-700 cubic-bezier(0.16, 1, 0.3, 1) group-hover:translate-x-[45%] group-hover:rotate-180 flex items-center justify-center shadow-xl | src/untiljapan/components/molecules.cljs: repeating-radial-gradient(circle, #242424, #242424 1px, #101010 2px, #101010 4px) | src/untiljapan/components/molecules.cljs: text-[8px] uppercase tracking-[0.4em] [writing-mode:vertical-rl] rotate-180 | src/untiljapan/core.cljs: [IR] %vhs_tr   = call i32 @vhs_lock_tracking(double %bass_val) | src/untiljapan/core.cljs: [IR] %crt_flk  = call void @crt_set_brightness(float 0.98)"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "Fix failing requirements: R3"
+    },
+    {
+      "at": "2026-08-05T00:25:51.628Z",
+      "total": 1837,
+      "delta": 16,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1837 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": false,
+          "metric": "src/untiljapan/components/molecules.cljs: text-[8px] uppercase tracking-[0.4em] [writing-mode:vertical-rl] rotate-180 | src/untiljapan/core.cljs: UNTILJAPAN · v2·VI · CXLII LOC | src/untiljapan/core.cljs: [*]:!transition-none [*]:!duration-0 [*]:!animate-none | src/untiljapan/palette.cljs: 168, 85, 247 | src/untiljapan/slides/hero.cljs: url('https://www.untiljapan.xyz/wp-content/uploads/sites/2789/2025/09/artwork-440x440-1-compressed.jpg')"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "Fix failing requirements: R3"
+    },
+    {
+      "at": "2026-08-05T00:26:56.750Z",
+      "total": 1837,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1837 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": false,
+          "metric": "src/untiljapan/core.cljs: [*]:!transition-none [*]:!duration-0 [*]:!animate-none | src/untiljapan/slides/hero.cljs: font-serif text-5xl md:text-6xl xl:text-7xl tracking-tighter uppercase text-content leading-none opacity-0 translate-y-8 transition-all duration-[1200ms] ease-out [.slide-in-view_&]:opacity-100 [.slide-in-view_&]:translate-y-0 delay-300 | src/untiljapan/slides/hero.cljs: mt-10 h-px w-24 bg-brand opacity-0 scale-x-0 origin-left transition-all duration-[1000ms] ease-out [.slide-in-view_&]:opacity-100 [.slide-in-view_&]:scale-x-100 delay-700 | src/untiljapan/slides/hero.cljs: mt-8 text-[9px] font-mono text-content/40 max-w-xs leading-relaxed border-t border-content/10 pt-4 uppercase tracking-[0.2em] opacity-0 translate-y-8 transition-all duration-[1200ms] ease-out [.slide-in-view_&]:opacity-100 [.slide-in-view_&]:translate-y-0 delay-900 | src/untiljapan/slides/hero.cljs: text-content/30 font-serif text-4xl md:text-6xl [writing-mode:vertical-rl] tracking-[0.4em] select-none opacity-0 transition-all duration-1000 ease-out [.slide-in-view_&]:opacity-100 delay-500"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "Fix failing requirements: R3"
+    },
+    {
+      "at": "2026-08-05T00:27:08.283Z",
+      "total": 1837,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1837 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": false,
+          "metric": "src/untiljapan/slides/music.cljs: UJ DISC DECK · v2·VI | src/untiljapan/slides/visualizer.cljs: define i32 @process_audio_frame(double* %spectrum, i32 %size) { | src/untiljapan/slides/visualizer.cljs:     %bass = call double @get_band_range(%spectrum, i32 0, i32 4) | src/untiljapan/slides/visualizer.cljs:     %mid  = call double @get_band_range(%spectrum, i32 4, i32 24) | src/untiljapan/slides/visualizer.cljs:     %high = call double @get_band_range(%spectrum, i32 24, i32 48)"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "Fix failing requirements: R3"
+    },
+    {
+      "at": "2026-08-05T00:27:57.768Z",
+      "total": 1836,
+      "delta": -1,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1836 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": false,
+          "metric": "src/untiljapan/slides/visualizer.cljs: define i32 @process_audio_frame(double* %spectrum, i32 %size) { | src/untiljapan/slides/visualizer.cljs:     %bass = call double @get_band_range(%spectrum, i32 0, i32 4) | src/untiljapan/slides/visualizer.cljs:     %mid  = call double @get_band_range(%spectrum, i32 4, i32 24) | src/untiljapan/slides/visualizer.cljs:     %high = call double @get_band_range(%spectrum, i32 24, i32 48) | src/untiljapan/slides/visualizer.cljs:     %threshold = fcmp ugt double %bass, 0.82"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "Fix failing requirements: R3"
+    },
+    {
+      "at": "2026-08-05T00:28:15.671Z",
+      "total": 1836,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1836 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": false,
+          "metric": "src/untiljapan/slides/visualizer.cljs:     %mid  = call double @get_band_range(%spectrum, i32 4, i32 24) | src/untiljapan/slides/visualizer.cljs:     br i1 %threshold, label %beat_detect, label %idle_state | src/untiljapan/slides/visualizer.cljs:     call void @set_vhs_tracking(double 0.05) | src/untiljapan/slides/visualizer.cljs:     ret i32 %ret_val | src/untiljapan/slides/visualizer.cljs: define void @render_ascii_matrix(i8* %grid, i32 %cols, i32 %rows) {"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "Fix failing requirements: R3"
+    },
+    {
+      "at": "2026-08-05T00:28:28.081Z",
+      "total": 1836,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1836 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": false,
+          "metric": "src/untiljapan/slides/visualizer.cljs:   store i32 0, i32* %idx | src/untiljapan/slides/visualizer.cljs:     %1 = load i32, i32* %idx | src/untiljapan/slides/visualizer.cljs:     %2 = mul i32 %cols, %rows | src/untiljapan/slides/visualizer.cljs:     store i8 %char, i8* %offset | src/untiljapan/slides/visualizer.cljs:     store i32 %next, i32* %idx"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "Fix failing requirements: R3"
+    },
+    {
+      "at": "2026-08-05T00:28:56.526Z",
+      "total": 1836,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1836 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": false,
+          "metric": "src/untiljapan/slides/visualizer.cljs:   SUB ESP, 16 | src/untiljapan/slides/visualizer.cljs:   MOV EAX, [EBP + 8]   ; spectrum array | src/untiljapan/slides/visualizer.cljs:   MOV EDX, [EBP + 12]  ; array size | src/untiljapan/slides/visualizer.cljs:   FLD QWORD [EAX]      ; load spectrum[0] | src/untiljapan/slides/visualizer.cljs:      :dispatch-later [{:ms 750 :dispatch [:resolve id]}]}))"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "Fix failing requirements: R3"
+    },
+    {
+      "at": "2026-08-05T00:33:01.357Z",
+      "total": 1837,
+      "delta": 1,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1837 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": false,
+          "metric": "src/untiljapan/slides/visualizer.cljs: 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace | src/untiljapan/slides/visualizer.cljs: 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace | src/untiljapan/slides/visualizer.cljs: , 0.95) | src/untiljapan/slides/visualizer.cljs: , 0.9) | src/untiljapan/slides/visualizer.cljs: UNTILJAPAN • UJ-2024 • "
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "Fix failing requirements: R3"
+    },
+    {
+      "at": "2026-08-05T00:33:42.772Z",
+      "total": 1837,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1837 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": false,
+          "metric": "src/untiljapan/specs/core_test.cljs: two frames of dt equal one frame of 2dt | src/untiljapan/specs/core_test.cljs: every slot sits inside the 12-column frame"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "Fix failing requirements: R3"
+    },
+    {
+      "at": "2026-08-05T00:33:56.436Z",
+      "total": 1837,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1837 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T01:10:11.180Z",
+      "total": 1728,
+      "delta": -109,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1728 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": false,
+          "metric": "src/untiljapan/slides/visualizer.cljs: BASS:  | src/untiljapan/slides/visualizer.cljs: Compiler IR & ASCII Spectrum Deck"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "Fix failing requirements: R10"
+    },
+    {
+      "at": "2026-08-05T01:11:58.262Z",
+      "total": 1725,
+      "delta": -3,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1725 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T01:13:57.049Z",
+      "total": 1724,
+      "delta": -1,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1724 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T01:15:13.619Z",
+      "total": 1724,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1724 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T01:22:19.996Z",
+      "total": 1724,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1724 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T02:23:42.309Z",
+      "total": 1803,
+      "delta": 79,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1803 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T02:23:48.897Z",
+      "total": 1803,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1803 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T02:25:50.086Z",
+      "total": 1841,
+      "delta": 38,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1841 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": false,
+          "metric": "src/untiljapan/core.cljs: UJ-TRN-SMTP"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "Fix failing requirements: R10"
+    },
+    {
+      "at": "2026-08-05T02:26:06.284Z",
+      "total": 1841,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1841 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T02:26:12.272Z",
+      "total": 1849,
+      "delta": 8,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1849 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "33 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T02:26:34.516Z",
+      "total": 1863,
+      "delta": 14,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1863 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "38 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "38 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T02:26:49.861Z",
+      "total": 1863,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1863 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "38 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "38 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T02:28:25.698Z",
+      "total": 1928,
+      "delta": 65,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1928 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "46 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "46 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T02:29:51.464Z",
+      "total": 1928,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1928 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "46 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "46 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T02:30:00.003Z",
+      "total": 1928,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1928 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "46 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "46 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T02:39:52.213Z",
+      "total": 1928,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1928 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "46 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "46 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    },
+    {
+      "at": "2026-08-05T02:43:26.786Z",
+      "total": 1928,
+      "delta": 0,
+      "verdicts": [
+        {
+          "id": "R7",
+          "pass": true,
+          "metric": "1928 ≤ 150000"
+        },
+        {
+          "id": "R3",
+          "pass": true,
+          "metric": "0 violations"
+        },
+        {
+          "id": "R4",
+          "pass": true,
+          "metric": "closed=fixed right-0; open=shrink-0"
+        },
+        {
+          "id": "R1",
+          "pass": true,
+          "metric": "no scroll machinery in src"
+        },
+        {
+          "id": "R9",
+          "pass": true,
+          "metric": "accent sampled only from --c-accent"
+        },
+        {
+          "id": "R10",
+          "pass": true,
+          "metric": "0 violations — the deck shows, never tells"
+        },
+        {
+          "id": "R5",
+          "pass": true,
+          "metric": "46 assertions.\n0 failures, 0 errors."
+        },
+        {
+          "id": "R6",
+          "pass": true,
+          "metric": "46 assertions.\n0 failures, 0 errors."
+        }
+      ],
+      "resume": "None — deck meets charter; next: runtime committee sweep."
+    }
+  ]
+}

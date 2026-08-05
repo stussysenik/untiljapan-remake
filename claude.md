@@ -34,4 +34,36 @@ The project has been initialized via npm and shadow-cljs.
 
 ---
 
+## The Loss Function: SHOW, DON'T TELL
+
+_Added by the Originator. This law overrides any prior instruction in this
+file that contradicts it (including the scroll-snapping carousel notes above —
+the deck now locks the frame; R1 forbids scrolling)._
+
+**Text is the most important aspect of the experience.** Copy may _be_ the
+work — titles, names, places, coordinates, data readouts, the catalog. It may
+never _explain_ the machine:
+
+- **No fake listings.** No quoted source/assembly/LLVM/IR/bytecode blocks.
+  The `;; @quoted-source` mechanism was deleted; do not reintroduce it.
+- **No definitions.** No dictionary glosses, no phonetics (`/ word /`), no
+  "state of anticipating…", "trans·mis·sion", "ethnography", "edge node".
+- **No status labels.** No `SYSTEM:`, `STATUS:`, `GRADE:`, `THEME:`,
+  `COMPILING…` captions. The ink shows the grade; never name it.
+- **No pipeline talk.** `INPUT → COMPILER → AST → IR → AUDIO`, `GAIN: φ`,
+  `LOOP: STABLE` — gone. What the user needs to feel is the sound itself.
+- **Exempt data:** the album catalogue (`UJ-LP-…`, `UJ DISC DECK · v2·VI`),
+  coordinates (`TOKYO ◉ — 35.6812° N · 139.7671° E`), version marks
+  (`UNTILJAPAN · v2·VI · CXLII LOC`), roman numerals (`MMXXIV`, `CXLII`).
+
+Enforcement is mechanical: **R10** in `scripts/audit.mjs` (banned words,
+phonetic pattern, leading `LABEL: ` captions, quoted-listing markers) + the
+**R3** numeral-lean gate. Every design decision must survive these two
+losses: `npm test` green, and no sentence on screen that explains the art.
+
+When in doubt, cut the word. The visualizer's spectrum bars are the artifact;
+the hero's rule is the divider; the music deck's footer is the catalog.
+
+---
+
 _End of Prompt Context. Proceed by reviewing `openspec.md` and `src/untiljapan/core.cljs`._

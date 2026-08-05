@@ -1,25 +1,32 @@
 (ns untiljapan.events
   (:require [re-frame.core :as rf]
             [untiljapan.db :as db]
+            [untiljapan.deck :as deck]
+            [untiljapan.palette :as palette]
             [untiljapan.audio :as audio]))
-
-(defn- index-of-slide [slides id]
-  (->> slides
-       (map-indexed (fn [i s] [i (:id s)]))
-       (some (fn [[i sid]] (when (= sid id) i)))))
 
 (rf/reg-fx
  :theme/set-class
  (fn [theme]
    (if (= theme :dark)
      (.add (.-classList (.-documentElement js/document)) "dark")
-     (.remove (.-classList (.-documentElement js/document)) "dark"))))
+     (.remove (.-classList (.-documentElement js/document)) "dark"))
+   (palette/invalidate!)))
+
+(rf/reg-fx
+ :color-mode/set-class
+ (fn [mode]
+   (if (= mode :chroma)
+     (.add (.-classList (.-documentElement js/document)) "chroma")
+     (.remove (.-classList (.-documentElement js/document)) "chroma"))
+   (palette/invalidate!)))
 
 (rf/reg-event-fx
  :initialize-db
  (fn [_ _]
    {:db db/default-db
-    :fx [[:theme/set-class (:theme db/default-db)]]}))
+    :fx [[:theme/set-class (:theme db/default-db)]
+         [:color-mode/set-class (:color-mode db/default-db)]]}))
 
 (rf/reg-event-fx
  :theme/toggle
@@ -27,6 +34,13 @@
    (let [new-theme (if (= (:theme db) :dark) :light :dark)]
      {:db (assoc db :theme new-theme)
       :fx [[:theme/set-class new-theme]]})))
+
+(rf/reg-event-fx
+ :color-mode/toggle
+ (fn [{:keys [db]} _]
+   (let [new-mode (if (= (:color-mode db) :mono) :chroma :mono)]
+     {:db (assoc db :color-mode new-mode)
+      :fx [[:color-mode/set-class new-mode]]})))
 
 ;; --- carousel ---
 
@@ -45,14 +59,14 @@
  (fn [{:keys [db]} [_ id]]
    (let [current-slide (:active-slide db)
          transition-status (get-in db [:transition :status] :idle)]
-     (if (or (= id current-slide) (not= transition-status :idle))
-       {}
+     (if (deck/can-navigate? current-slide transition-status id)
        {:db (-> db
                 (assoc-in [:transition :status] :switching)
                 (assoc-in [:transition :from] current-slide)
                 (assoc-in [:transition :to] id))
         :fx [[:audio/play-switch-sound nil]]
-        :dispatch-later [{:ms 750 :dispatch [:carousel/resolve-navigation id]}]}))))
+        :dispatch-later [{:ms 750 :dispatch [:carousel/resolve-navigation id]}]}
+       {}))))
 
 (rf/reg-event-fx
  :carousel/resolve-navigation
@@ -68,9 +82,7 @@
    (assoc-in db [:transition :status] :idle)))
 
 (defn- neighbor-index [db dir]
-  (let [idx (or (index-of-slide (:slides db) (:active-slide db)) 0)
-        n   (count (:slides db))]
-    (max 0 (min (dec n) (+ idx dir)))))
+  (deck/neighbor-index (:slides db) (:active-slide db) dir))
 
 (rf/reg-event-fx
  :carousel/next
@@ -134,10 +146,17 @@
 (rf/reg-event-fx
  :audio/set-volume
  (fn [{:keys [db]} [_ v]]
-   {:db (assoc-in db [:audio :volume] v)
-    :fx [[:audio/engine-volume v]]}))
+   (let [cv (deck/clamp-volume v)]
+     {:db (assoc-in db [:audio :volume] cv)
+      :fx [[:audio/engine-volume cv]]})))
 
 (rf/reg-event-db
  :pitch-panel/toggle
  (fn [db [_ key]]
    (update-in db [:pitch-panel key] not)))
+
+(rf/reg-event-db
+ :remix/toggle
+ (fn [db _]
+   (update db :remix? not)))
+

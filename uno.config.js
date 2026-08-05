@@ -18,7 +18,7 @@ export default defineConfig({
     colors: {
       silentblack: '#0a0a0a',
       silentwhite: '#fafafa',
-      brand: '#fb875e',
+      brand: 'rgba(var(--c-accent), %alpha)',
       base: 'rgba(var(--c-bg), %alpha)',
       content: 'rgba(var(--c-fg), %alpha)',
     },
@@ -30,13 +30,25 @@ export default defineConfig({
   preflights: [
     {
       getCSS: () => `
+        /* two grades, four named states — mono (silent luxury) and
+           chroma (psychedelic clean). --c-accent is the single source
+           of truth for brand; mono's accent is the neutral fg so the
+           deck renders pure film noir. */
         :root {
           --c-bg: 250, 250, 250;
           --c-fg: 10, 10, 10;
+          --c-accent: 10, 10, 10;
         }
         :root.dark {
           --c-bg: 10, 10, 10;
           --c-fg: 250, 250, 250;
+          --c-accent: 250, 250, 250;
+        }
+        :root.chroma {
+          --c-accent: 124, 58, 237;
+        }
+        :root.chroma.dark {
+          --c-accent: 168, 85, 247;
         }
         body {
           background-color: rgba(var(--c-bg), 1);

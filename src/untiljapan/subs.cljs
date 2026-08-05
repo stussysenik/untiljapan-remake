@@ -44,9 +44,18 @@
  (fn [db _] (:theme db)))
 
 (rf/reg-sub
+ :color-mode
+ (fn [db _] (:color-mode db)))
+
+(rf/reg-sub
  :pitch-panel
  (fn [db _] (:pitch-panel db)))
 
 (rf/reg-sub
  :transition
  (fn [db _] (:transition db)))
+
+(rf/reg-sub
+ :remix?
+ (fn [db _] (:remix? db)))
+

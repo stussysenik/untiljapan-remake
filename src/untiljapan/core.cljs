@@ -6,107 +6,145 @@
             [untiljapan.subs]
             [untiljapan.components.atoms :as atoms]
             [untiljapan.components.molecules :as mol]
+            [untiljapan.cursor :as cursor]
+            [untiljapan.texture :as texture]
+            [untiljapan.palette :as palette]
             [untiljapan.slides.hero :as hero]
             [untiljapan.slides.music :as music]
             [untiljapan.slides.newsletter :as newsletter]
             [untiljapan.slides.visualizer :as visualizer]
-            [untiljapan.audio :as audio]))
+            [untiljapan.audio :as audio]
+            [untiljapan.deck :as deck]))
 
-(defonce ^:private observer (atom nil))
 (defonce ^:private key-handler (atom nil))
 (defonce ^:private wheel-handler (atom nil))
 (defonce ^:private last-wheel-time (atom 0))
+(defonce ^:private drag-node (atom nil))
+(defonce ^:private drag-state (atom nil))
+(defonce ^:private transition-status (atom :idle))
+
+;; ── standing requirements (committee pass, vII) ─────────────────
+;; 1. The frame is locked at 100vw × 100vh. It is read, never scrolled.
+;;    No element may imply or require scrolling.
+;; 2. Every element occupies one cell of the 12-column grid or one
+;;    named chrome slot. No element is placed twice. No overlaps.
+;; 3. Layers are strictly ordered: atmosphere < content < chrome <
+;;    transition. Nothing outside the page frame may render inside it.
+;; 4. The review rail is outside the experience: zero footprint when
+;;    closed, a flex sibling when open. It is never a layer over the art.
+;; 5. Numerals are roman or glyph; raw digits appear only in data, not
+;;    in rendered copy.
+;; 6. All motion shares one clock and one easing family. Timing is
+;;    framerate-independent; nothing is left to browser defaults.
+;; 7. Every string, class and effect has a stated purpose. Nothing is
+;;    decorative by accident.
 
 (defn- on-keydown [e]
   (case (.-key e)
     ("ArrowRight" "ArrowDown" "PageDown") (rf/dispatch [:carousel/next])
-    ("ArrowLeft" "ArrowUp" "PageUp")      (rf/dispatch [:carousel/prev])
+    ("ArrowLeft" "ArrowUp" "PageUp") (rf/dispatch [:carousel/prev])
     nil))
+
+(defn- on-pointer-down [e]
+  (when-let [node @drag-node]
+    (when (and (= @transition-status :idle)
+               (not (some-> e .-target (.closest "button, input, a, label, [data-cursor]"))))
+      (reset! drag-state {:id          (.-pointerId e)
+                          :start-x     (.-clientX e)
+                          :start-y     (.-clientY e)
+                          :last-x      (.-clientX e)
+                          :last-t      (.now js/performance)
+                          :last-ddx    0
+                          :last-dt     1
+                          :following?  false}))))
+
+(defn- on-pointer-move [e]
+  (when-let [st @drag-state]
+    (when (= (:id st) (.-pointerId e))
+      (let [now (.now js/performance)
+            dx  (- (.-clientX e) (:start-x st))
+            dy  (- (.-clientY e) (:start-y st))]
+        (cond
+          (:following? st)
+          (do (when (and (> (js/Math.abs dx) (js/Math.abs dy))
+                         (>= (js/Math.abs dx) 8))
+                (when-let [node @drag-node]
+                  (.setProperty (.-style node) "--drag-x"
+                                (str (js/Math.max -160 (js/Math.min 160 dx)) "px")))
+                (swap! drag-state assoc
+                       :last-ddx (- (.-clientX e) (:last-x st))
+                       :last-dt  (js/Math.max 1 (- now (:last-t st)))
+                       :last-x   (.-clientX e)
+                       :last-t   now)))
+
+          (and (> (js/Math.abs dx) 8)
+               (> (js/Math.abs dx) (js/Math.abs dy)))
+          (do (when-let [node @drag-node]
+                (.add (.-classList node) "deck-dragging")
+                (.setProperty (.-style node) "--drag-x"
+                              (str (js/Math.max -160 (js/Math.min 160 dx)) "px")))
+              (swap! drag-state assoc
+                     :following? true
+                     :last-x (.-clientX e)
+                     :last-t now))
+
+          :else nil)))))
+
+(defn- on-pointer-end [e]
+  (when-let [st @drag-state]
+    (when (= (:id st) (.-pointerId e))
+      (let [dx  (- (.-clientX e) (:start-x st))
+            vel (/ (:last-ddx st) (:last-dt st))
+            dir (if (> (js/Math.abs dx) 40)
+                  (if (pos? dx) :prev :next)
+                  (if (pos? vel) :prev :next))]
+        (when-let [node @drag-node]
+          (.remove (.-classList node) "deck-dragging")
+          (.add (.-classList node) "deck-settle")
+          (js/setTimeout (fn []
+                           (when @drag-node
+                             (.remove (.-classList @drag-node) "deck-settle")))
+                         500)
+          (.setProperty (.-style node) "--drag-x" "0px"))
+        (when (or (> (js/Math.abs dx) 40)
+                  (> (js/Math.abs vel) 0.45))
+          (rf/dispatch (if (= dir :next) [:carousel/next] [:carousel/prev])))
+        (reset! drag-state nil)))))
 
 (defn- handle-wheel [e]
   (let [now (.now js/performance)
         delta (.-deltaY e)]
     (when (and (> (js/Math.abs delta) 25)
-               (> (- now @last-wheel-time) 1400)
-               (= (:status @(rf/subscribe [:transition])) :idle))
+               (> (- now @last-wheel-time) 1400))
       (reset! last-wheel-time now)
       (.preventDefault e)
       (if (> delta 0)
         (rf/dispatch [:carousel/next])
         (rf/dispatch [:carousel/prev])))))
 
-;; --- VHS Compiler Transition Log Lines ---
-(def compiler-lines
-  ["[UJ-LINKER] Initializing compile sequence..."
-   "[UJ-LINKER] Target: CLJS.CORE / UNTILJAPAN"
-   "[AST] parsing namespace 'untiljapan.core'..."
-   "[AST] AST generated: 24 nodes, 8 symbols."
-   "[IR] translating to LLVM intermediate representation..."
-   "[IR] %bass_val = load double, double* %spectrum_ptr"
-   "[IR] %mid_val  = load double, double* %mid_ptr"
-   "[IR] %vhs_tr   = call i32 @vhs_lock_tracking(double %bass_val)"
-   "[IR] %crt_flk  = call void @crt_set_brightness(float 0.98)"
-   "[IR] br i1 %vhs_tr, label %switch_slide, label %idle"
-   "[IR] switch_slide:"
-   "[IR]   %target = call i8* @get_next_slide_ptr()"
-   "[IR]   call void @glitch_frame_buffer(i8* %target)"
-   "[IR]   ret void"
-   "[OPT] running optimization passes..."
-   "[OPT]   - dead code elimination: 4 instructions pruned"
-   "[OPT]   - strength reduction: converted multiplication"
-   "[OPT]   - loop unrolling: optimized visualizer bands"
-   "[UJ-LINKER] compiling target architecture x86_64-apple-darwin..."
-   "[UJ-LINKER] linking symbols..."
-   "[UJ-LINKER] writing public/uno.css..."
-   "[UJ-LINKER] compilation successful. Size: 142 LOC."])
-
-;; --- Full-Screen Compiler Transition Switch Overlay ---
+;; --- Decay Transition Overlay ---
+;; Silent luxury: one word, one rule, one line of motion. The deck
+;; does not narrate its own compilation; it decays and resolves.
 (defn compiler-switch-overlay []
-  (let [lines-shown (r/atom [])
-        tick-count (r/atom 0)
+  (let [progress (r/atom 0)
         timer (atom nil)]
     (r/create-class
      {:component-did-mount
       (fn []
-        (let [f (fn []
-                  (let [tc @tick-count]
-                    (if (< tc (count compiler-lines))
-                      (do
-                        (swap! lines-shown conj (nth compiler-lines tc))
-                        (swap! tick-count inc))
-                      (js/clearInterval @timer))))]
-          (reset! timer (js/setInterval f 22))))
-     :component-will-unmount
-     (fn []
-       (when @timer
-         (js/clearInterval @timer)
-         (reset! timer nil)))
-     :reagent-render
-     (fn []
-       [:div {:class "fixed inset-0 z-[99999] bg-[#0a0a0a]/96 backdrop-blur-sm flex flex-col justify-between p-12 font-mono text-xs text-[#fb875e] crt-effect crt-flicker"}
-        ;; Glowing compiler header
-        [:div {:class "flex justify-between items-center border-b border-[#fb875e]/30 pb-4 glow-brand select-none"}
-         [:span "UJ-COMPILER DECK v2.6.8"]
-         [:span "TRANSITION LOCK: ACTIVE"]]
-        
-        ;; The scrolling compilation stream
-        [:div {:class "flex-1 my-8 overflow-hidden font-mono leading-relaxed select-none text-[#fb875e]/90"}
-         (doall
-          (map-indexed
-           (fn [idx line]
-             ^{:key idx}
-             [:div {:class (if (= idx (dec (count @lines-shown))) "text-white glow-brand" "")}
-              line])
-           @lines-shown))]
-        
-        ;; Progress bar at the bottom
-        [:div {:class "border-t border-[#fb875e]/30 pt-4 flex justify-between items-center select-none"}
-         [:div {:class "flex items-center gap-4"}
-          [:span "COMPILING:"]
-          [:div {:class "w-48 h-1.5 bg-[#fb875e]/15 relative"}
-           [:div {:class "h-full bg-[#fb875e]"
-                  :style {:width (str (int (* (/ @tick-count (count compiler-lines)) 100)) "%")}}]]]
-         [:span {:class "glow-brand animate-pulse"} "LINKING TARGET SLIDE..."]]])})))
+        (reset! timer (js/setInterval #(swap! progress (fn [p] (min 100 (inc p)))) 30)))
+      :component-will-unmount
+      (fn []
+        (when @timer
+          (js/clearInterval @timer)
+          (reset! timer nil)))
+      :reagent-render
+      (fn []
+        [:div {:class "absolute inset-0 z-[100] bg-base flex flex-col items-center justify-center gap-8 crt-effect"}
+         [:div {:class "w-48 h-px bg-content/20 relative overflow-hidden"}
+          [:div {:class "h-full bg-brand transition-all duration-300"
+                 :style {:width (str @progress "%")}}]]
+         [:div {:class "font-mono text-[9px] tracking-[0.3em] text-content/35"}
+          "UNTILJAPAN · v2·VI · CXLII LOC"]])})))
 
 ;; --- Lofi Background Memory Nostalgia Ballet Particles ---
 (defn- draw-ballet-particles! [canvas raf-state]
@@ -144,7 +182,7 @@
                                  old-particles)))
 
                   (doseq [p @particles]
-                    (set! (.-fillStyle ctx) (str "rgba(251, 135, 94, " (min 0.7 (* (:alpha p) alpha-boost)) ")"))
+                    (set! (.-fillStyle ctx) (str "rgba(" (palette/accent-rgb) ", " (min 0.7 (* (:alpha p) alpha-boost)) ")"))
                     (.beginPath ctx)
                     (.arc ctx (:x p) (:y p) (:r p) 0 (* 2 Math/PI))
                     (.fill ctx))
@@ -165,35 +203,100 @@
           (reset! raf nil)))
       :reagent-render
       (fn []
-        [:canvas {:class "fixed inset-0 w-full h-full pointer-events-none z-0 opacity-30 bg-transparent"}])})))
+        [:canvas {:class "absolute inset-0 w-full h-full pointer-events-none z-0 opacity-30 bg-transparent"}])})))
 
-;; --- VHS Monitor Cam Retro Clock/REC HUD overlay ---
-(defn vhs-hud-overlay []
-  (let [active-index (rf/subscribe [:active-slide-index])
-        time-sec (r/atom 0)
-        timer (atom nil)]
+;; --- Bottom chrome cell: navigation arrows + REC / tape-counter ---
+;; One slot, bottom-right, clear of the counter (bottom-left) and the
+;; progress baseline. The arrows are the deck's page-turn affordance:
+;; disabled at the ends, nothing overlapping, nothing guessing.
+(defn bottom-console []
+  (let [tick (r/atom 0)
+        timer (atom nil)
+        idx (rf/subscribe [:active-slide-index])
+        count (rf/subscribe [:slide-count])
+        audio (rf/subscribe [:audio-state])
+        remix? (rf/subscribe [:remix?])]
     (r/create-class
      {:component-did-mount
       (fn []
-        (reset! timer (js/setInterval #(swap! time-sec inc) 1000)))
+        (reset! timer (js/setInterval #(swap! tick inc) 1000)))
       :component-will-unmount
       (fn []
         (when @timer (js/clearInterval @timer) (reset! timer nil)))
       :reagent-render
       (fn []
-        (let [mins (quot @time-sec 60)
-              secs (rem @time-sec 60)
-              pad (fn [n] (if (< n 10) (str "0" n) (str n)))
-              timecode (str "0:0" mins ":" (pad secs))]
-          [:div {:class "fixed inset-0 z-40 pointer-events-none font-mono text-[10px] tracking-[0.25em] text-content/35 px-12 py-10 md:px-20 md:py-12 select-none flex flex-col justify-between"}
-           [:div {:class "flex justify-between items-start"}
-            [:div {:class "flex items-center gap-2"}
-             [:span {:class "w-2 h-2 rounded-full bg-brand animate-pulse"}]
-             "UJ-REC"]
-            [:div "SP MODE"]]
-           [:div {:class "flex justify-between items-end"}
-            [:span (str "CH " (inc @active-index))]
-            [:span timecode]]]))})))
+        (let [{:keys [playing? volume]} @audio]
+          [:div {:class (atoms/cx (str "absolute bottom-0 inset-x-0 h-16 md:h-20 hw-console "
+                                       "flex items-center justify-between px-6 md:px-12 z-50 select-none")
+                                  (:chrome atoms/layer))}
+           ;; Progress line on the top border of the console bar
+           [mol/progress-bar]
+           
+           ;; ── LEFT SLOT: roman slide counter with catalog tag ──
+           [:div {:class "flex items-center gap-3.5"}
+            [:div {:class "flex items-end gap-1 font-serif text-content leading-none"}
+             [:span {:class "text-2xl font-semibold"} (atoms/roman (inc @idx))]
+             [:span {:class "text-[10px] text-content/40 mb-0.5"} (str "/ " (atoms/roman @count))]]
+            [:span {:class "hidden sm:inline w-px h-3 bg-content/15"}]
+            [:span {:class "hidden sm:inline font-mono text-[9px] tracking-[0.25em] text-content/30 uppercase"}
+             (nth deck/console-tags @idx "UJ-SYS-DECK")]]
+           
+           ;; ── CENTER SLOT: hardware controls (Prev · Play/Pause · Next · Remix) ──
+           [:div {:class "flex items-center gap-2"}
+            ;; Rewind/Prev Button
+            [:button {:class "w-8 h-8 rounded hw-button text-[10px] text-content"
+                      :disabled (zero? @idx)
+                      :on-click #(rf/dispatch [:carousel/prev])
+                      :data-cursor "link"
+                      :aria-label "previous"}
+             "◄◄"]
+            
+            ;; Play/Pause hardware toggle
+            [:button {:class (atoms/cx "w-10 h-8 rounded hw-button text-xs"
+                                       (when playing? "hw-button-active"))
+                      :on-click #(rf/dispatch [:audio/toggle])
+                      :data-cursor "link"
+                      :aria-label "toggle audio"}
+             (if playing? "⏸" "▶")]
+            
+            ;; Fast-Forward/Next Button
+            [:button {:class "w-8 h-8 rounded hw-button text-[10px] text-content"
+                      :disabled (= @idx (dec @count))
+                      :on-click #(rf/dispatch [:carousel/next])
+                      :data-cursor "link"
+                      :aria-label "next"}
+             "►►"]
+            
+            ;; Remix Mode Toggler
+            [:button {:class (atoms/cx "w-10 h-8 rounded hw-button text-[8px] font-mono tracking-widest font-bold"
+                                       (when @remix? "hw-button-active"))
+                      :on-click #(rf/dispatch [:remix/toggle])
+                      :data-cursor "link"
+                      :aria-label "toggle remix mode"}
+             "RMX"]]
+           
+           ;; ── RIGHT SLOT: hardware indicators (REC Light · Volume · Levels Bar) ──
+           [:div {:class "flex items-center gap-4 font-mono text-[9px] tracking-[0.2em] text-content/40"}
+            ;; REC Indicator
+            [:span {:class "flex items-center gap-1.5"}
+             [:span {:class (atoms/cx "w-1.5 h-1.5 rounded-full transition-all duration-300"
+                                      (if playing? "bg-brand animate-pulse" "bg-content/20"))}]
+             "REC"]
+            [:span {:class "w-px h-3 bg-content/15"}]
+            
+            ;; Volume Slider
+            [:div {:class "hidden md:flex items-center gap-2"}
+             [:span "VOL"]
+             [:input {:class "volume w-16 pointer-events-auto"
+                      :type "range" :min 0 :max 1 :step 0.05 :value volume
+                      :on-change #(rf/dispatch [:audio/set-volume (js/parseFloat (.. % -target -value))])}]]
+            [:span {:class "hidden md:inline w-px h-3 bg-content/15"}]
+            
+            ;; Levels Meter (Reactively bouncing to sound bands, or rolling ticks if idle)
+            [:span {:class "tabular-nums text-content/30"}
+             (let [spec (when playing? (audio/spectrum!))
+                   lvl (if spec (int (* (:level spec) 8)) (mod @tick 9))]
+               (atoms/ticks lvl 8))]]]))})))
 
 ;; --- Carousel Slide Wrapper ---
 (defn carousel []
@@ -203,14 +306,25 @@
     (r/create-class
      {:component-did-mount
       (fn [this]
+        (reset! drag-node (rdom/dom-node this))
         (let [wf (fn [e] (handle-wheel e))]
           (reset! wheel-handler wf)
           (js/window.addEventListener "wheel" wf #js {:passive false}))
         (let [kf (fn [e] (on-keydown e))]
           (reset! key-handler kf)
-          (js/window.addEventListener "keydown" kf)))
+          (js/window.addEventListener "keydown" kf))
+        (js/window.addEventListener "pointerdown" on-pointer-down)
+        (js/window.addEventListener "pointermove" on-pointer-move)
+        (js/window.addEventListener "pointerup" on-pointer-end)
+        (js/window.addEventListener "pointercancel" on-pointer-end))
       :component-will-unmount
       (fn []
+        (reset! drag-node nil)
+        (reset! drag-state nil)
+        (js/window.removeEventListener "pointerdown" on-pointer-down)
+        (js/window.removeEventListener "pointermove" on-pointer-move)
+        (js/window.removeEventListener "pointerup" on-pointer-end)
+        (js/window.removeEventListener "pointercancel" on-pointer-end)
         (when-let [wf @wheel-handler]
           (js/window.removeEventListener "wheel" wf)
           (reset! wheel-handler nil))
@@ -222,11 +336,13 @@
         (let [{:keys [status from to]} @transition
               current-slide (if (= status :switching) from @active-slide)
               resolving? (= status :resolving)]
+          (reset! transition-status status)
           [:div {:id "carousel"
-                 :class "relative w-screen h-screen overflow-hidden bg-base z-10"}
+                 :class (atoms/cx "relative w-full h-full overflow-hidden bg-base"
+                                  (:content atoms/layer))}
            
            ;; Display the current slide
-           [:div {:class (atoms/cx "w-full h-full slide-in-view"
+           [:div {:class (atoms/cx "w-full h-full slide-in-view deck-follow"
                                   (when resolving? "slide-active-enter slide-active-enter-done")
                                   (when (= status :switching) "glitching-active"))}
             (case current-slide
@@ -244,56 +360,32 @@
   (let [panel (rf/subscribe [:pitch-panel])]
     (fn []
       (when (:grid-lines? @panel)
-        [:div {:class "fixed inset-0 z-0 pointer-events-none"
-               :style {:background-image "linear-gradient(to right, rgba(var(--c-fg), 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--c-fg), 0.04) 1px, transparent 1px)"
-                       :background-size "2.5rem 2.5rem"}}]))))
-
-(defn- update-scroll []
-  (let [y (.-scrollY js/window)]
-    (.setProperty (.-style (.-documentElement js/document)) "--scroll-y" (str y "px"))))
-
-(defn- update-cursor [e]
-  (let [x (.-clientX e)
-        y (.-clientY e)]
-    (.setProperty (.-style (.-documentElement js/document)) "--cursor-x" (str x "px"))
-    (.setProperty (.-style (.-documentElement js/document)) "--cursor-y" (str y "px"))))
-
-(defn global-effects []
-  (r/create-class
-   {:component-did-mount
-    (fn []
-      (js/addEventListener "scroll" update-scroll #js {:passive true})
-      (js/addEventListener "mousemove" update-cursor #js {:passive true})
-      (update-scroll))
-   :component-will-unmount
-   (fn []
-     (js/removeEventListener "scroll" update-scroll)
-     (js/removeEventListener "mousemove" update-cursor))
-   :reagent-render
-   (fn []
-     [:div {:class "fixed top-0 left-0 w-8 h-8 rounded-full mix-blend-difference bg-white pointer-events-none z-[10000] hidden md:block will-change-transform"
-            :style {:transform "translate(calc(var(--cursor-x, -100px) - 50%), calc(var(--cursor-y, -100px) - 50%))"
-                    :transition "transform 0.1s ease-out"}}])}))
+        [:div {:class (atoms/cx "absolute inset-0 pointer-events-none precision-grid"
+                                (:atmosphere atoms/layer))}]))))
 
 (defn app []
   (let [panel (rf/subscribe [:pitch-panel])]
     (fn []
-      [:div {:class (atoms/cx "w-screen h-screen overflow-hidden select-none crt-effect"
+      [:div {:class (atoms/cx "relative flex h-screen w-screen overflow-hidden bg-base select-none"
                              (when-not (:animations? @panel) "[*]:!transition-none [*]:!duration-0 [*]:!animate-none"))}
-       
-       ;; VHS Analog overlays
-       [:div {:class "analog-noise"}]
-       [:div {:class "vhs-tracking-bar"}]
-       [vhs-hud-overlay]
-       
-       [lofi-memory-ballet]
-       [global-effects]
-       [precision-grid]
-       [mol/nav-bar]
-       [mol/pitch-panel]
-       [carousel]
-       [mol/progress-bar]
-       [mol/slide-counter]])))
+
+       ;; ── PAGE: the experience (owns its own pixels, flex-1) ─────────────
+       ;; layers: atmosphere < content < chrome < transition
+       [:div {:class "relative flex-1 h-screen overflow-hidden crt-effect"}
+        [:div {:class "analog-noise"}]
+        [:div {:class "vhs-tracking-bar"}]
+        [lofi-memory-ballet]
+        [precision-grid]
+        [texture/texture-layer]
+        [bottom-console]
+        [mol/nav-bar]
+        [carousel]]
+
+       ;; ── RAIL: review panel, sibling of the page (outside the experience) ──
+       [mol/review-panel]
+
+       ;; pointer memory (viewport-level, covers page + rail)
+       [cursor/cursor-layer]])))
 
 (defn ^:dev/after-load mount-root []
   (rf/clear-subscription-cache!)

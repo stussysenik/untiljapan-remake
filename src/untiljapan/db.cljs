@@ -10,6 +10,8 @@
   {:active-slide :hero
    :slides       slides
    :theme        :dark
+   :color-mode   :mono ; :mono (silent luxury) or :chroma (psychedelic clean)
+   :remix?       false
    :newsletter   {:status :idle
                   :email  ""}
    :audio        {:playing? false
@@ -17,7 +19,7 @@
    :transition   {:status :idle ; :idle, :switching, :resolving
                   :from   nil
                   :to     nil}
-   :pitch-panel  {:visible?    true
+   :pitch-panel  {:visible?    false ; the review rail lives outside the page
                   :animations? true
                   :grid-lines? true
                   :hero?       true

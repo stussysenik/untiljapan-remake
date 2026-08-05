@@ -4,3 +4,4 @@ public/js/compiled/
 current_site.html
 .DS_Store
 .vercel
+target/

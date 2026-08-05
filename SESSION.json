@@ -112,5 +112,17 @@
     "intent": "final_node4_deployment",
     "tool": "run_command",
     "rationale": "Run local prebuilt compiler build and execute prebuilt vercel deployment to establish live Node 4 URL containing self-referential links."
+  },
+  {
+    "timestamp": "2026-08-05T04:26:40Z",
+    "intent": "hardware_first_bottom_console",
+    "tool": "multi_replace_file_content",
+    "rationale": "Unify the floating audio controls, separate bottom-chrome-cell, and slide-counter into a single, cohesive, hardware-first bottom console bar to resolve mobile layout overlapping and align with physical device ergonomics."
+  },
+  {
+    "timestamp": "2026-08-05T04:29:45Z",
+    "intent": "refined_copy_and_remix_mode",
+    "tool": "write_to_file",
+    "rationale": "Incorporate real-world public site releases and links (Instagram, X, Soundcloud, Discord) under a default 'Refined Copy' mode, while adding a physical RMX hardware toggle button in the console to trigger the vibe-coded abstract remix."
   }
 ]

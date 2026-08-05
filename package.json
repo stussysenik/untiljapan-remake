@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node scripts/audit.mjs",
     "build": "unocss \"src/**/*.{cljs,cljc}\" \"public/*.{html,css}\" -o public/uno.css && shadow-cljs compile app",
     "dev": "npm run dev:css & shadow-cljs watch app",
     "dev:css": "unocss --watch \"src/**/*.{cljs,cljc}\" \"public/*.{html,css}\" -o public/uno.css",

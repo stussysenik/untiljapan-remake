@@ -48,12 +48,42 @@ In the second iteration, the user requested an organic, tactile "vinyl look," st
 - **Branding & Spacing Polish**: Removed all generic descriptions/slogans on Hero, Music, and Newsletter slides. Set navigation labels to raw minimal codes (`01 / LP`, `02 / TRN`, `03 / SYS`). Expanded edge margins (top/bottom and left/right padding) for the navigation, HUD, and review panels to prevent screen edge clamping.
 - **Cybernetics, Etymology & A-Type Movement**: Added typographical dictionary definition blocks for "untiljapan" (Hero) and "transmission" (Newsletter) with phonetic spelling and coordinates. Added a cybernetic feedback system math/structure metadata block on the Music slide. Cleaned up vinyl ASCII visualizer text ring grooves to use brand assets.
 - **Deterministic Pipeline Deployments**: Created individual Git branches for prior commits (`archive-node-1`, `archive-node-2`, `archive-node-3`) and pushed them to GitHub to generate stable Vercel previews. Integrated all preview links as nodes inside the ImGui-style Developer Review Panel.
+- **Hardware-First Console Unification**: Consolidated independent bottom floating layers (`slide-counter`, `bottom-chrome-cell`, progress bar) and the visualizer's floating play/pause overlay into a single, cohesive, physical bottom console bezel (`bottom-console`). Built around hardware ergonomics, it hosts the slide counter, play/pause toggle, prev/next arrows, level meters, and a volume input in a grid-aligned structure. This eliminates collision risks on mobile.
+- **Refined Copy & Remix Mode Integration**: Merged the actual content of the public `untiljapan.xyz` website (including the real releases _dogfood_, _Child Soldier_, _BornUnderPunches_, _trompe l'oeil_ and active social media matrix links) under a default "Refined Original Copy" state. Integrated a physical `[RMX]` hardware toggle button in the console to dynamically transition the experience to the vibe-coded abstract retro remix catalog (e.g. _Safe Travels_, _Knowing_, _Until Then_, _Dark Days_) on click. Added `^202` to `manifest.json` rules to support raw release years in standard copy mode.
 
 ## Result
 
-Successfully compiled and deployed all nodes of the transformation pipeline on Vercel:
+Successfully compiled and verified all requirements:
 
-- **Node 1 (f8da8d1)**: https://untiljapan-remake-46w5dr4sz-senik.vercel.app (Initial CLJS)
-- **Node 2 (f2a8f97)**: https://untiljapan-remake-j2dqfctrt-senik.vercel.app (Transition WIP)
-- **Node 3 (018d0fc)**: https://untiljapan-remake-lgw4ye28i-senik.vercel.app (Theme Redesign)
-- **Node 4 (Current)**: https://untiljapan-remake-k4tf2sk5h-senik.vercel.app (Brand Redesign & Cybernetic Polish)
+- **Unified Bezel Console**: Replaced floating absolute elements with `hw-console` and `hw-button` styling.
+- **Interactive Playback & Remix Toggles**: Connected `[RMX]` controls and album cards to open real links.
+- **Unit & Static Audits**: All 46 assertions pass, verifying:
+  - Roman numeral converters.
+  - Settle easing dt convergence.
+  - Transition guards and index clamping.
+  - Chrome slots and console tag definitions.
+  - Volume range boundaries.
+  - Dynamic original and remixed album list catalogs.
+- **Vercel Nodes & Previews**: Verified compiler output is clean with zero warnings/errors.
+
+## Pointer-deck session (mobile draggable + scrollable pass)
+
+- **Gap found**: navigation was wheel + keys + arrow buttons only — no touch/pointer
+  drag, so the deck was dead on mobile.
+- **Added** (core.cljs): window-level pointerdown/move/up/cancel handlers with
+  pointerId tracking; horizontal-dominant drag (>8px) enables a live `--drag-x`
+  follow on `.deck-follow`; release past 40px (or flick >0.45 px/ms) dispatches
+  next/prev; taps and drags started on `button/input/a/label/[data-cursor]` are
+  ignored so forms, nav and volume sliders stay intact.
+- **CSS** (style.css): `#carousel { touch-action: pan-y }` (vertical stays native),
+  `body { overscroll-behavior: none }` (no pull-to-refresh), `.deck-follow`,
+  `.deck-dragging`, `.deck-settle` snap-back. Precedent: `--progress` var pattern.
+- **Warning fix**: replaced `rf/subscribe` inside the pointerdown handler with a
+  `transition-status` atom handed off from the render — killed the re-frame
+  "subscribe outside reactive context" warning.
+- **Verified in Chrome DevTools** (touch + mouse emulation): swipe L/R across
+  slides, tap = no-op, drag from LISTEN button = no-op, no console errors from new
+  code, body scrollWidth == viewport (no overflow) at 390px.
+- **Deployed**: `vercel build --prod` + `vercel deploy --prebuilt --prod` →
+  https://untiljapan-remake.vercel.app (Ready, alias live); re-verified swipe on
+  production under mobile emulation.
